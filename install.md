@@ -10,7 +10,7 @@ is installed into the OpenSCAD application. The canonical raw guide is
   the matrix ships with the wheel as `compat_matrix.json` and is read at
   runtime). Get it from the official project or an operating-system package
   repository.
-- External Python 3.7 or newer with `dcc-mcp-core>=0.20.36,<1.0.0`.
+- External Python 3.7 or newer with `dcc-mcp-core>=0.22.2,<1.0.0`.
 - Read/write access to each path in `DCC_MCP_OPENSCAD_ALLOWED_ROOTS`.
 
 The adapter does not download, scrape, update, or execute a remote OpenSCAD

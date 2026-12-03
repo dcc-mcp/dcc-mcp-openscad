@@ -30,7 +30,7 @@ def test_install_guide_documents_standalone_wheel_and_verify_contract() -> None:
     assert "dcc-mcp-openscad verify" in guide
     assert "dcc-mcp-openscad uninstall --yes --json" in guide
     assert all("`%s`" % code in guide for code in (0, 10, 20, 30, 40, 50))
-    assert "dcc-mcp-core>=0.20.36,<1.0.0" in guide
+    assert "dcc-mcp-core>=0.22.2,<1.0.0" in guide
     # The boundary is a supervised CLI child process, not an embedded interpreter.
     assert "Runtime boundary" in guide
     assert "host side" in guide and "OpenSCAD side" in guide
