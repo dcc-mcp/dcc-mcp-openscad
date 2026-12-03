@@ -5,7 +5,7 @@ description: >-
   standalone CLI. Use for deterministic SCAD build pipelines; do not use it
   for arbitrary command-line flags. Bounded self-contained source creation is supported.
 license: MIT
-compatibility: "Python 3.7+; OpenSCAD 2021.01.x or 2026.09.x; dcc-mcp-core 0.20.36+"
+compatibility: "Python 3.7+; OpenSCAD 2021.01.x or 2026.09.x; dcc-mcp-core 0.22.2+"
 allowed-tools: "python"
 metadata:
   dcc-mcp:

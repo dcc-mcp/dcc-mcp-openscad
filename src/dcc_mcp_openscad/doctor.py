@@ -58,7 +58,7 @@ from .compat import (
 # fail validation the moment the resolved core advances. Nothing in this adapter
 # reads the artifact revision, so it is not mirrored here at all.
 SCHEMA_VERSION = 1
-MINIMUM_CORE_VERSION = "0.20.36"
+MINIMUM_CORE_VERSION = "0.22.2"
 MINIMUM_HOST_VERSION = minimum_host_version(load_matrix()) or "2021.01"
 MINIMUM_HOST_TUPLE = (2021, 1, 0)
 
