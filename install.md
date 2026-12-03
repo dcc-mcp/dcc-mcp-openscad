@@ -70,6 +70,9 @@ ranges are declared in `compat_matrix.json` and enforced before any tool runs.
 | `2021.01.x` | `2021.01` | Supported, verified by a real end-to-end CI run |
 | `2026.09.x` | `2026.09.29` | Supported, verified by a real end-to-end CI run |
 
+These are historical qualifications, not a guarantee that the current CI run
+passed. Check the exact commit's native test results before relying on them.
+
 Anything else is refused rather than silently accepted: a host below the matrix
 is reported as `openscad_host_version_unsupported`, one above it as
 `openscad_host_version_unverified`, and one in between (for example a `2024.x`
