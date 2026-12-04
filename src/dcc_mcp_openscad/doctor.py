@@ -51,14 +51,14 @@ from .compat import (
 # The `schema_version` field a report document carries is the value the published
 # schema pins as `properties.schema_version.const`, and it stays at 1. It is
 # deliberately NOT the revision of the published schema *artifact* (the `-vN`
-# suffix of `adapter-install-sop-vN.schema.json`, 2 since dcc-mcp-core 0.20.36,
+# suffix of `adapter-install-sop-vN.schema.json`, 2 since dcc-mcp-core 0.22.2,
 # named `INSTALL_SOP_SCHEMA_REVISION` from 0.20.40): that is a separate counter
 # which moves independently, because an artifact revision only ever adds optional
 # members. Emitting the artifact revision as `schema_version` makes every report
 # fail validation the moment the resolved core advances. Nothing in this adapter
 # reads the artifact revision, so it is not mirrored here at all.
 SCHEMA_VERSION = 1
-MINIMUM_CORE_VERSION = "0.20.36"
+MINIMUM_CORE_VERSION = "0.22.2"
 MINIMUM_HOST_VERSION = minimum_host_version(load_matrix()) or "2021.01"
 MINIMUM_HOST_TUPLE = (2021, 1, 0)
 
