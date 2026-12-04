@@ -44,6 +44,22 @@ def test_install_guide_documents_standalone_wheel_and_verify_contract() -> None:
     assert "https://raw.githubusercontent.com/dcc-mcp/dcc-mcp-openscad/main/install.md" in guide
 
 
+def test_readme_documents_the_standard_cli_path_and_core_floor() -> None:
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+
+    assert "`dccmcp`" in readme
+    assert "`dcc-mcp` Skill" in readme
+    assert "https://clawhub.ai/loonghao/skills/dcc-mcp" in readme
+    assert "scripts/install-cli.sh" in readme
+    assert "scripts/install-cli.ps1" in readme
+    assert "dccmcp dcc-types" in readme
+    assert "dccmcp search" in readme
+    assert "dccmcp call <tool-slug>" in readme
+    assert "dcc-mcp-core` 0.22.2+" in readme
+    assert "Python 3.7+" in readme
+    assert "dcc-mcp-cli" not in readme
+
+
 def test_ci_runs_explicit_doctor_json_smoke() -> None:
     workflow = yaml.safe_load(
         (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")

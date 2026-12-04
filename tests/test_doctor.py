@@ -69,7 +69,7 @@ def test_doctor_cli_reports_missing_openscad_as_stable_json(tmp_path: Path, caps
     }
     from dcc_mcp_openscad.doctor import MINIMUM_CORE_VERSION, _version_tuple
 
-    # Compared as a version tuple, not as a string: "0.100.0" < "0.20.36"
+    # Compared as a version tuple, not as a string: "0.100.0" < "0.22.2"
     # lexicographically, which would pass a floor it does not satisfy.
     assert _version_tuple(result["core_version"]) >= _version_tuple(MINIMUM_CORE_VERSION)
     assert result["receipt_path"] == "configured"

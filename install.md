@@ -79,6 +79,12 @@ its `status`, the covered `supported_ranges`, and a suggested action.
 
 ## Agent quick path
 
+The standard agent control path is the official `dccmcp` CLI through the shared
+gateway, or the `dcc-mcp` Skill that uses the same commands. See the
+[README](README.md#standard-install-and-enablement) for CLI installation and
+tool discovery. The wheel lifecycle below applies only to the standalone Python
+service the gateway launches; it does not install anything inside OpenSCAD.
+
 Install the released Python wheel, then run the bounded version and capability
 probe before starting the service:
 
