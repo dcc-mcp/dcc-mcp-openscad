@@ -194,7 +194,9 @@ dcc-mcp-openscad doctor --json
 
 Then call `inspect_source` → `validate_model` → `export_model` or
 `render_preview`. Long calls are asynchronous and should be polled through the
-core job tools returned by the call.
+core poll descriptor returned by the call. See
+[`docs/agent-workflow.md`](docs/agent-workflow.md) for the full request and
+job-polling sequence.
 
 `examples/production_smoke.scad` is a parameterized enclosure used by the live
 acceptance test. Override `width`, `depth`, `height`, `wall`, `corner_radius`,
