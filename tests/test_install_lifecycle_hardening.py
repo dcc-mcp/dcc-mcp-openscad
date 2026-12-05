@@ -66,7 +66,7 @@ def test_uses_only_the_official_core_install_contract() -> None:
 
     import dcc_mcp_openscad.doctor as lifecycle
 
-    assert lifecycle.MINIMUM_CORE_VERSION == "0.20.36"
+    assert lifecycle.MINIMUM_CORE_VERSION == "0.22.2"
     assert lifecycle.load_install_sop_schema() == load_install_sop_schema()
     assert lifecycle.SCHEMA_VERSION == 1
     assert lifecycle.LIFECYCLE_COMMANDS == frozenset(
@@ -74,7 +74,7 @@ def test_uses_only_the_official_core_install_contract() -> None:
     )
     pyproject = Path(__file__).resolve().parents[1] / "pyproject.toml"
     project = pyproject.read_text(encoding="utf-8")
-    assert '"dcc-mcp-core>=0.20.36,<1.0.0"' in project
+    assert '"dcc-mcp-core>=0.22.2,<1.0.0"' in project
     assert "\"importlib-metadata>=4.13,<7; python_version<'3.8'\"" in project
 
 

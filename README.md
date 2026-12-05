@@ -50,7 +50,7 @@ The adapter does not accept arbitrary OpenSCAD command-line arguments or raw
 ## Requirements
 
 - Python 3.7+
-- `dcc-mcp-core` 0.20.36+
+- `dcc-mcp-core` 0.22.2+
 - OpenSCAD inside the verified compatibility matrix
 
 Supported ranges are declared in `compat_matrix.json` and enforced before any
