@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.5.1](https://github.com/dcc-mcp/dcc-mcp-openscad/compare/v0.5.0...v0.5.1) (2026-12-05)
+
+
+### Bug Fixes
+
+* require dcc-mcp-core 0.22.2 for the shared registry ([#35](https://github.com/dcc-mcp/dcc-mcp-openscad/issues/35)) ([04590eb](https://github.com/dcc-mcp/dcc-mcp-openscad/commit/04590eb2dfd8c1502d76dca388af2848b65f2d23))
+
+
+### Documentation
+
+* refresh the generated DCC-MCP host matrix pointer ([2db4c25](https://github.com/dcc-mcp/dcc-mcp-openscad/commit/2db4c257993ba61637bbd2b53cb2e30e9d2275cd))
+* refresh the generated DCC-MCP host matrix pointer ([537297e](https://github.com/dcc-mcp/dcc-mcp-openscad/commit/537297e0c098d6df4591eda92285ff1460eba094))
+* refresh the generated DCC-MCP host matrix pointer ([#31](https://github.com/dcc-mcp/dcc-mcp-openscad/issues/31)) ([91439f5](https://github.com/dcc-mcp/dcc-mcp-openscad/commit/91439f571bac2afa51e9bf3e395162d7be4508af))
+
 ## [0.5.0](https://github.com/dcc-mcp/dcc-mcp-openscad/compare/v0.4.1...v0.5.0) (2026-10-17)
 
 
