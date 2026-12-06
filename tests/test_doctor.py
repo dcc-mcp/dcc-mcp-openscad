@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import math
 import os
 from pathlib import Path
 
@@ -26,7 +27,7 @@ def _fake_runtime(
 
     def fake_run(command, *, timeout, cwd=None, env=None):
         del cwd, env
-        assert 0 < timeout <= 20
+        assert 0 < timeout and (timeout <= 20 or math.isclose(timeout, 20, rel_tol=0, abs_tol=1e-9))
         output = (
             "OpenSCAD version %s\n" % version
             if "--version" in command
