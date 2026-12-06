@@ -25,7 +25,7 @@ jobs:
         include:
           - {os: ubuntu-22.04, python: "3.7"}
           - {os: windows-2022, python: "3.7"}
-          - {os: ubuntu-latest, python: "3.9"}
+          - {os: ubuntu-24.04, python: "3.9"}
           - {os: windows-latest, python: "3.9"}
           - {os: macos-latest, python: "3.9"}
           - {os: ubuntu-latest, python: "3.12"}
@@ -57,11 +57,11 @@ jobs:
         include:
           # Two host lines, each pinned to an exact asset and its published
           # SHA256: the 2021.01 release and a dated development snapshot.
-          - os: ubuntu-latest
+          - os: ubuntu-24.04
             openscad_version: "2021.01"
             openscad_asset: OpenSCAD-2021.01-x86_64.AppImage
             openscad_base_url: https://files.openscad.org
-          - os: ubuntu-latest
+          - os: ubuntu-24.04
             openscad_version: "2026.09.29"
             openscad_asset: OpenSCAD-2026.09.29-x86_64.AppImage
             openscad_base_url: https://files.openscad.org/snapshots
@@ -118,7 +118,7 @@ jobs:
   # cannot rot out from under the gate.
   openscad-old-host:
     name: Refuse unsupported OpenSCAD 2019.05
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
