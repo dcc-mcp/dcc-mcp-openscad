@@ -121,3 +121,25 @@ def test_install_guide_documents_the_supported_matrix() -> None:
 
     for label in supported_range_labels():
         assert label in guide
+
+
+def test_agent_workflow_shows_executable_calls_and_terminal_artifact_gate() -> None:
+    """A copied example must launch a job and must not read a failed job's path."""
+    guide = (ROOT / "docs" / "agent-workflow.md").read_text(encoding="utf-8")
+
+    # Source authoring is part of the workflow before inspection.
+    assert "write_model_source" in guide
+    assert "source-authoring.md" in guide
+    # Every async call example carries its required arguments alongside --wait.
+    assert "dccmcp call openscad.<instance-short>.openscad_pipeline__validate_model" in guide
+    assert '"path":"models/enclosure.scad"' in guide
+    assert "dccmcp call openscad.<instance-short>.openscad_pipeline__export_model" in guide
+    assert '"source_path":"models/enclosure.scad"' in guide
+    assert '"output_path":"build/enclosure.stl"' in guide
+    assert "--json" in guide and "--wait" in guide
+    # An artifact path is read only from a completed result that carries it.
+    assert "terminal status is `completed`" in guide
+    assert "result\ncontains `output_path`" in guide.replace("**", "")
+    # The recorded size/digest claim applies to exports and previews only.
+    assert "export_model` and `render_preview` re-read" in guide
+    assert "`write_model_source`\nis different" in guide
