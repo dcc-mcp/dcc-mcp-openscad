@@ -229,6 +229,72 @@ def test_install_verify_uninstall_are_receipted_owned_and_idempotent(
     assert repeated["steps"][0]["status"] == "skipped"
 
 
+def test_upgrade_and_uninstall_accept_a_receipt_from_an_older_core(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys
+) -> None:
+    """Raising the live Core floor must not strand owned historical receipts."""
+    executable = _fake_openscad(tmp_path, monkeypatch)
+    receipt = tmp_path / "receipts" / "openscad.json"
+    common = [
+        "--json",
+        "--executable",
+        str(executable),
+        "--receipt-path",
+        str(receipt),
+        "--timeout-secs",
+        "5",
+    ]
+    assert _run_json(["install", "--yes", *common], capsys)[0] == 0
+
+    payload = json.loads(receipt.read_text(encoding="utf-8"))
+    payload["core"]["version"] = "0.20.41"
+    receipt.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+    # status and verify still read the historical receipt.
+    exit_code, status = _run_json(["status", *common], capsys)
+    assert exit_code == 0
+    assert status["status"] == "ok"
+
+    # uninstall of a historical receipt still works without an upgrade first.
+    # (Re-install the same historical receipt so the upgrade case below is
+    # independent and both commands are covered against the exact fixture.)
+    exit_code, removed = _run_json(["uninstall", "--yes", *common], capsys)
+    assert exit_code == 0, (
+        removed["verify"]["failure_stage"],
+        removed["verify"]["failure_reason"],
+    )
+    assert removed["status"] == "ok"
+    assert not receipt.exists()
+    receipt.parent.mkdir(parents=True, exist_ok=True)
+    receipt.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+    # upgrade replaces it with a receipt recorded at the current Core version,
+    # and the live floor is still enforced when capturing Core identity.
+    import dcc_mcp_openscad.doctor as lifecycle
+
+    exit_code, upgraded = _run_json(["upgrade", "--yes", *common], capsys)
+    assert exit_code == 0, (
+        upgraded["verify"]["failure_stage"],
+        upgraded["verify"]["failure_reason"],
+    )
+    assert upgraded["status"] == "ok"
+    from dcc_mcp_openscad.doctor import MINIMUM_CORE_VERSION, _version_tuple
+
+    upgraded_receipt = json.loads(receipt.read_text(encoding="utf-8"))
+    assert _version_tuple(upgraded_receipt["core"]["version"]) >= _version_tuple(
+        MINIMUM_CORE_VERSION
+    )
+    assert (
+        lifecycle._read_receipt(receipt)["core"]["version"] == upgraded_receipt["core"]["version"]
+    )
+
+    # uninstall still removes the (now current) owned receipt.
+    exit_code, removed = _run_json(["uninstall", "--yes", *common], capsys)
+    assert exit_code == 0
+    assert removed["status"] == "ok"
+    assert not receipt.exists()
+
+
 def test_install_cannot_replace_a_changed_owned_receipt_without_upgrade(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys
 ) -> None:

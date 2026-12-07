@@ -95,10 +95,13 @@ What follows from that boundary:
 ## Standard install and enablement
 
 AI agents should use the official `dccmcp` CLI through the shared gateway. `dccmcp`
-is the preferred control path for every shell-capable agent; the `dcc-mcp` Skill
-uses the same commands and is the equivalent path for agent runtimes without a
-shell. IDE users may continue to use the MCP endpoint. Prefer typed skills and
-tools over raw scripts.
+is the preferred control path for shell-capable agents and requires shell access
+to run the commands below. The `dcc-mcp` Skill describes the same tools, but
+installing it does **not** create a gateway connection: a shell-less agent must
+have an MCP connection configured to the shared gateway and must call the
+structured native MCP tools over that connection (for example the `dccmcp`
+gateway tools), not run `dccmcp` commands. IDE users may continue to use the
+MCP endpoint. Prefer typed skills and tools over raw scripts.
 
 Install or update the CLI from the official release scripts:
 
@@ -186,13 +189,12 @@ The standard discovery path is `dccmcp dcc-types`, `dccmcp list`,
 the remaining control verbs are listed above. The generated description from
 that path is `openscad.<instance-short>.openscad_pipeline__validate_model`.
 
-For a direct service endpoint without the gateway, check readiness with:
-
-```bash
-dcc-mcp-openscad doctor --json
-```
-
-Then call `inspect_source` → `validate_model` → `export_model` or
+For a direct service endpoint without the gateway, `dcc-mcp-openscad doctor
+--json` checks only local readiness: the OpenSCAD executable, its runtime, and
+the host version matrix. It does not probe the service endpoint, so it cannot
+tell whether a stopped endpoint is reachable; no endpoint-readiness signal is
+provided. Confirm the endpoint is running separately before calling tools on
+it. Then call `inspect_source` → `validate_model` → `export_model` or
 `render_preview`. Long calls are asynchronous and should be polled through the
 core poll descriptor returned by the call. See
 [`docs/agent-workflow.md`](docs/agent-workflow.md) for the full request and
