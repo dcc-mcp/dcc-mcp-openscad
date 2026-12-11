@@ -26,13 +26,30 @@ only after `export_model` or `render_preview` has committed one.
 
 Every call must carry the tool's required arguments. For the CLI, pass them as
 the `--json` object; `--json` defaults to `{}`, so omitting it sends no arguments
-and cannot start a path-taking job:
+and cannot start a path-taking job.
+
+Discover the live instance short id with `dccmcp list` or
+`dccmcp search --dcc-type openscad` (see the README discovery path). In a tool
+slug such as `openscad.<instance-short>.openscad_pipeline__validate_model`,
+`<instance-short>` is a documentation placeholder, not a shell token: `<` is
+input redirection, so copying the angle brackets into a command will not run
+it. Replace the whole token with the real id; storing it in a variable keeps
+the examples copyable.
+
+Paths are resolved with `Path.resolve()` against the **service process**
+working directory, not the shell you run `dccmcp` from. Use absolute paths
+inside your configured roots (replace `/abs/work` below with your own path;
+on Windows use an absolute drive path). The output parent directory must
+already exist, so create it before exporting. `validate_model` and
+`export_model` each build their own `-D` assignments from the `parameters`
+they receive, so pass the same parameters to both; otherwise the export uses
+the model's defaults and no longer matches what you validated.
 
 ```bash
-dccmcp call openscad.<instance-short>.openscad_pipeline__validate_model \
-  --json '{"path":"models/enclosure.scad","parameters":{"width":120},"strict":true}' --wait
-dccmcp call openscad.<instance-short>.openscad_pipeline__export_model \
-  --json '{"source_path":"models/enclosure.scad","output_path":"build/enclosure.stl"}' --wait
+INSTANCE="paste-short-id-here"   # replace with the short id from `dccmcp list`
+mkdir -p /abs/work/build
+dccmcp call "openscad.${INSTANCE}.openscad_pipeline__validate_model" --json '{"path":"/abs/work/models/enclosure.scad","parameters":{"width":120},"strict":true}' --wait
+dccmcp call "openscad.${INSTANCE}.openscad_pipeline__export_model" --json '{"source_path":"/abs/work/models/enclosure.scad","output_path":"/abs/work/build/enclosure.stl","parameters":{"width":120}}' --wait
 ```
 
 `validate_model` requires `path`; `export_model` and `render_preview` require

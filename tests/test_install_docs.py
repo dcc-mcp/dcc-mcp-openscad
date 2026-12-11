@@ -130,13 +130,31 @@ def test_agent_workflow_shows_executable_calls_and_terminal_artifact_gate() -> N
     # Source authoring is part of the workflow before inspection.
     assert "write_model_source" in guide
     assert "source-authoring.md" in guide
-    # Every async call example carries its required arguments alongside --wait.
-    assert "dccmcp call openscad.<instance-short>.openscad_pipeline__validate_model" in guide
-    assert '"path":"models/enclosure.scad"' in guide
-    assert "dccmcp call openscad.<instance-short>.openscad_pipeline__export_model" in guide
-    assert '"source_path":"models/enclosure.scad"' in guide
-    assert '"output_path":"build/enclosure.stl"' in guide
-    assert "--json" in guide and "--wait" in guide
+
+    # Inspect each dccmcp call line on its own: a required flag or parameter on
+    # a different line must not make a broken copyable command look valid.
+    call_lines = [line for line in guide.splitlines() if "dccmcp call" in line]
+    validate_lines = [line for line in call_lines if "__validate_model" in line]
+    export_lines = [line for line in call_lines if "__export_model" in line]
+    assert len(validate_lines) == 1 and len(export_lines) == 1
+    validate_cmd, export_cmd = validate_lines[0], export_lines[0]
+    for command in (validate_cmd, export_cmd):
+        assert "--json" in command and "--wait" in command
+        assert '"parameters":{"width":120}' in command
+
+    assert 'openscad.${INSTANCE}.openscad_pipeline__validate_model' in validate_cmd
+    assert '"path":"/abs/work/models/enclosure.scad"' in validate_cmd
+    assert 'openscad.${INSTANCE}.openscad_pipeline__export_model' in export_cmd
+    assert '"source_path":"/abs/work/models/enclosure.scad"' in export_cmd
+    assert '"output_path":"/abs/work/build/enclosure.stl"' in export_cmd
+
+    # The slug token is a placeholder, not a shell-redirection-safe literal;
+    # paths resolve against the service CWD and the output parent must exist.
+    assert "not a shell token" in guide
+    assert "input redirection" in guide
+    assert "service process" in guide and "Path.resolve()" in guide
+    assert "parent directory must" in guide
+    assert "mkdir -p" in guide
     # An artifact path is read only from a completed result that carries it.
     assert "terminal status is `completed`" in guide
     assert "result\ncontains `output_path`" in guide.replace("**", "")
