@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.5.2](https://github.com/dcc-mcp/dcc-mcp-openscad/compare/v0.5.1...v0.5.2) (2026-12-11)
+
+
+### Documentation
+
+* align workflow examples with parameter and path contracts ([ab5be9b](https://github.com/dcc-mcp/dcc-mcp-openscad/commit/ab5be9b526ceb10da0304eedbd79f33a090a9ca2))
+* standardize CLI path and raise Core floor ([187d8f6](https://github.com/dcc-mcp/dcc-mcp-openscad/commit/187d8f61fbe77677e5d899c4c3918b179d052728))
+
 ## [0.5.1](https://github.com/dcc-mcp/dcc-mcp-openscad/compare/v0.5.0...v0.5.1) (2026-12-06)
 
 
