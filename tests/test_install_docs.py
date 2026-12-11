@@ -44,6 +44,22 @@ def test_install_guide_documents_standalone_wheel_and_verify_contract() -> None:
     assert "https://raw.githubusercontent.com/dcc-mcp/dcc-mcp-openscad/main/install.md" in guide
 
 
+def test_readme_documents_the_standard_cli_path_and_core_floor() -> None:
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+
+    assert "`dccmcp`" in readme
+    assert "`dcc-mcp` Skill" in readme
+    assert "https://clawhub.ai/loonghao/skills/dcc-mcp" in readme
+    assert "scripts/install-cli.sh" in readme
+    assert "scripts/install-cli.ps1" in readme
+    assert "dccmcp dcc-types" in readme
+    assert "dccmcp search" in readme
+    assert "dccmcp call <tool-slug>" in readme
+    assert "dcc-mcp-core` 0.22.2+" in readme
+    assert "Python 3.7+" in readme
+    assert "dcc-mcp-cli" not in readme
+
+
 def test_ci_runs_explicit_doctor_json_smoke() -> None:
     workflow = yaml.safe_load(
         (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
@@ -105,3 +121,43 @@ def test_install_guide_documents_the_supported_matrix() -> None:
 
     for label in supported_range_labels():
         assert label in guide
+
+
+def test_agent_workflow_shows_executable_calls_and_terminal_artifact_gate() -> None:
+    """A copied example must launch a job and must not read a failed job's path."""
+    guide = (ROOT / "docs" / "agent-workflow.md").read_text(encoding="utf-8")
+
+    # Source authoring is part of the workflow before inspection.
+    assert "write_model_source" in guide
+    assert "source-authoring.md" in guide
+
+    # Inspect each dccmcp call line on its own: a required flag or parameter on
+    # a different line must not make a broken copyable command look valid.
+    call_lines = [line for line in guide.splitlines() if "dccmcp call" in line]
+    validate_lines = [line for line in call_lines if "__validate_model" in line]
+    export_lines = [line for line in call_lines if "__export_model" in line]
+    assert len(validate_lines) == 1 and len(export_lines) == 1
+    validate_cmd, export_cmd = validate_lines[0], export_lines[0]
+    for command in (validate_cmd, export_cmd):
+        assert "--json" in command and "--wait" in command
+        assert '"parameters":{"width":120}' in command
+
+    assert "openscad.${INSTANCE}.openscad_pipeline__validate_model" in validate_cmd
+    assert '"path":"/abs/work/models/enclosure.scad"' in validate_cmd
+    assert "openscad.${INSTANCE}.openscad_pipeline__export_model" in export_cmd
+    assert '"source_path":"/abs/work/models/enclosure.scad"' in export_cmd
+    assert '"output_path":"/abs/work/build/enclosure.stl"' in export_cmd
+
+    # The slug token is a placeholder, not a shell-redirection-safe literal;
+    # paths resolve against the service CWD and the output parent must exist.
+    assert "not a shell token" in guide
+    assert "input redirection" in guide
+    assert "service process" in guide and "Path.resolve()" in guide
+    assert "parent directory must" in guide
+    assert "mkdir -p" in guide
+    # An artifact path is read only from a completed result that carries it.
+    assert "terminal status is `completed`" in guide
+    assert "result\ncontains `output_path`" in guide.replace("**", "")
+    # The recorded size/digest claim applies to exports and previews only.
+    assert "export_model` and `render_preview` re-read" in guide
+    assert "`write_model_source`\nis different" in guide

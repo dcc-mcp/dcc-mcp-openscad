@@ -500,9 +500,12 @@ def _read_receipt(path: Path) -> Optional[Dict[str, Any]]:
     core = value.get("core")
     if not isinstance(core, dict) or set(core) != {"version", "module"}:
         raise LifecycleFailure(EXIT_PREFLIGHT, "receipt", "receipt_core_invalid")
-    if not isinstance(core.get("version"), str) or _version_tuple(core["version"]) < _version_tuple(
-        MINIMUM_CORE_VERSION
-    ):
+    # A receipt records the Core version that was live when it was written. Keep
+    # historical owned receipts readable so upgrade can replace them and
+    # uninstall can remove them after the runtime floor advances. The live floor
+    # is enforced by _capture_core_identity, and verify still binds the recorded
+    # identity to the current one; only structural validity belongs here.
+    if not isinstance(core.get("version"), str) or not _version_tuple(core["version"]):
         raise LifecycleFailure(EXIT_PREFLIGHT, "receipt", "receipt_core_invalid")
     core["module"] = _validate_identity_record(core.get("module"), "core")
     value["python"] = _validate_identity_record(value.get("python"), "python")

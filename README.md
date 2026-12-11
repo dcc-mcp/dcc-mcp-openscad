@@ -92,7 +92,58 @@ What follows from that boundary:
   re-reads the artifact to prove the write landed (see
   [`docs/write-contract.md`](docs/write-contract.md)).
 
-## Install
+## Standard install and enablement
+
+AI agents should use the official `dccmcp` CLI through the shared gateway. `dccmcp`
+is the preferred control path for shell-capable agents and requires shell access
+to run the commands below. The `dcc-mcp` Skill describes the same tools, but
+installing it does **not** create a gateway connection: a shell-less agent must
+have an MCP connection configured to the shared gateway and must call the
+structured native MCP tools over that connection (for example the `dccmcp`
+gateway tools), not run `dccmcp` commands. IDE users may continue to use the
+MCP endpoint. Prefer typed skills and tools over raw scripts.
+
+Install or update the CLI from the official release scripts:
+
+```bash
+# Linux/macOS
+curl -fsSL https://raw.githubusercontent.com/dcc-mcp/dcc-mcp-core/main/scripts/install-cli.sh | sh
+```
+
+```powershell
+# Windows PowerShell
+powershell -ExecutionPolicy Bypass -c "irm https://raw.githubusercontent.com/dcc-mcp/dcc-mcp-core/main/scripts/install-cli.ps1 | iex"
+```
+
+For an agent runtime, install the official
+[`dcc-mcp` Skill](https://clawhub.ai/loonghao/skills/dcc-mcp) and follow it; the
+Skill uses the same `dccmcp` commands shown below.
+
+Keep an official CLI build current through the release manifest:
+
+```bash
+dccmcp update check
+dccmcp update apply
+dccmcp doctor
+dccmcp dcc-types
+dccmcp list
+dccmcp search --query "OpenSCAD validate export STL" --dcc-type openscad
+dccmcp call <tool-slug> --json '{"key":"value"}'
+```
+
+`dccmcp update apply` stages the latest CLI for the next launch and does not
+update a running `dcc-mcp-server`; update that server in its own environment.
+`dccmcp doctor` reports the gateway connection; `dcc-types` reports
+release-catalog support and `list` reports live sessions. If a tool belongs to
+an inactive progressive skill, load it before retrying:
+
+```bash
+dccmcp load-skill openscad-pipeline --dcc-type openscad
+```
+
+The adapter wheel remains a separate install because it is the Python service
+the gateway launches. This is a standalone process, not an OpenSCAD plugin; the
+wheel setup and host-side lifecycle below apply only to that service:
 
 See [`install.md`](install.md) for wheel-only setup, platform discovery, the
 official six-verb Install SOP lifecycle, ownership receipts, rollback, and
@@ -133,18 +184,21 @@ PID and needs no OpenSCAD window.
 
 ## Agent workflow
 
-Use the standard discovery path:
+The standard discovery path is `dccmcp dcc-types`, `dccmcp list`,
+`dccmcp search` with `--dcc-type openscad`, and `dccmcp describe <tool-slug>`;
+the remaining control verbs are listed above. The generated description from
+that path is `openscad.<instance-short>.openscad_pipeline__validate_model`.
 
-```bash
-dcc-mcp-cli list
-dcc-mcp-cli search --query "OpenSCAD validate export STL"
-dcc-mcp-cli load-skill openscad-pipeline --dcc-type openscad --instance-id <instance-short>
-dcc-mcp-cli describe openscad.<instance-short>.openscad_pipeline__validate_model
-```
-
-Then call `inspect_source` → `validate_model` → `export_model` or
+For a direct service endpoint without the gateway, `dcc-mcp-openscad doctor
+--json` checks only local readiness: the OpenSCAD executable, its runtime, and
+the host version matrix. It does not probe the service endpoint, so it cannot
+tell whether a stopped endpoint is reachable; no endpoint-readiness signal is
+provided. Confirm the endpoint is running separately before calling tools on
+it. Then call `inspect_source` → `validate_model` → `export_model` or
 `render_preview`. Long calls are asynchronous and should be polled through the
-core job tools returned by the call.
+core poll descriptor returned by the call. See
+[`docs/agent-workflow.md`](docs/agent-workflow.md) for the full request and
+job-polling sequence.
 
 `examples/production_smoke.scad` is a parameterized enclosure used by the live
 acceptance test. Override `width`, `depth`, `height`, `wall`, `corner_radius`,

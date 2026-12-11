@@ -11,6 +11,13 @@ from pathlib import Path
 
 import pytest
 
+# Whole-operation budget for the lifecycle fixtures. It covers repeated file
+# identity captures (sha256 + lstat), fsync and receipt writes, so a loaded
+# runner must not exhaust it before the assertions under test are reached.
+# The deadline semantics themselves are covered separately below with a
+# deliberately tiny budget.
+LIFECYCLE_TIMEOUT_SECS = 30
+
 
 def _schema_validate(payload: dict) -> None:
     from dcc_mcp_core.deployment import load_install_sop_schema
@@ -27,7 +34,7 @@ def _fake_openscad(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 
     def fake_run(command, *, timeout, cwd=None, env=None):
         del cwd, env
-        assert 0 < timeout <= 5
+        assert 0 < timeout <= LIFECYCLE_TIMEOUT_SECS
         if "--version" in command:
             return {
                 "success": True,
@@ -109,7 +116,7 @@ def test_every_lifecycle_verb_emits_the_official_schema(
             "--receipt-path",
             str(receipt),
             "--timeout-secs",
-            "5",
+            str(LIFECYCLE_TIMEOUT_SECS),
         ]
         exit_code, payload = _run_json(arguments, capsys)
         assert exit_code in {0, 10, 40}
@@ -179,7 +186,7 @@ def test_install_verify_uninstall_are_receipted_owned_and_idempotent(
         "--receipt-path",
         str(receipt),
         "--timeout-secs",
-        "5",
+        str(LIFECYCLE_TIMEOUT_SECS),
     ]
 
     exit_code, plan = _run_json(["install", "--dry-run", *common], capsys)
@@ -202,7 +209,7 @@ def test_install_verify_uninstall_are_receipted_owned_and_idempotent(
     assert local_receipt["openscad"]["sha256"]
     assert local_receipt["python"]["sha256"]
     # Compared as a version tuple, not as a string, so a future 0.100.0 does
-    # not satisfy the 0.20.36 floor by lexicographic accident.
+    # not satisfy the 0.22.2 floor by lexicographic accident.
     from dcc_mcp_openscad.doctor import MINIMUM_CORE_VERSION, _version_tuple
 
     assert _version_tuple(local_receipt["core"]["version"]) >= _version_tuple(MINIMUM_CORE_VERSION)
@@ -229,6 +236,72 @@ def test_install_verify_uninstall_are_receipted_owned_and_idempotent(
     assert repeated["steps"][0]["status"] == "skipped"
 
 
+def test_upgrade_and_uninstall_accept_a_receipt_from_an_older_core(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys
+) -> None:
+    """Raising the live Core floor must not strand owned historical receipts."""
+    executable = _fake_openscad(tmp_path, monkeypatch)
+    receipt = tmp_path / "receipts" / "openscad.json"
+    common = [
+        "--json",
+        "--executable",
+        str(executable),
+        "--receipt-path",
+        str(receipt),
+        "--timeout-secs",
+        str(LIFECYCLE_TIMEOUT_SECS),
+    ]
+    assert _run_json(["install", "--yes", *common], capsys)[0] == 0
+
+    payload = json.loads(receipt.read_text(encoding="utf-8"))
+    payload["core"]["version"] = "0.20.41"
+    receipt.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+    # status and verify still read the historical receipt.
+    exit_code, status = _run_json(["status", *common], capsys)
+    assert exit_code == 0
+    assert status["status"] == "ok"
+
+    # uninstall of a historical receipt still works without an upgrade first.
+    # (Re-install the same historical receipt so the upgrade case below is
+    # independent and both commands are covered against the exact fixture.)
+    exit_code, removed = _run_json(["uninstall", "--yes", *common], capsys)
+    assert exit_code == 0, (
+        removed["verify"]["failure_stage"],
+        removed["verify"]["failure_reason"],
+    )
+    assert removed["status"] == "ok"
+    assert not receipt.exists()
+    receipt.parent.mkdir(parents=True, exist_ok=True)
+    receipt.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+    # upgrade replaces it with a receipt recorded at the current Core version,
+    # and the live floor is still enforced when capturing Core identity.
+    import dcc_mcp_openscad.doctor as lifecycle
+
+    exit_code, upgraded = _run_json(["upgrade", "--yes", *common], capsys)
+    assert exit_code == 0, (
+        upgraded["verify"]["failure_stage"],
+        upgraded["verify"]["failure_reason"],
+    )
+    assert upgraded["status"] == "ok"
+    from dcc_mcp_openscad.doctor import MINIMUM_CORE_VERSION, _version_tuple
+
+    upgraded_receipt = json.loads(receipt.read_text(encoding="utf-8"))
+    assert _version_tuple(upgraded_receipt["core"]["version"]) >= _version_tuple(
+        MINIMUM_CORE_VERSION
+    )
+    assert (
+        lifecycle._read_receipt(receipt)["core"]["version"] == upgraded_receipt["core"]["version"]
+    )
+
+    # uninstall still removes the (now current) owned receipt.
+    exit_code, removed = _run_json(["uninstall", "--yes", *common], capsys)
+    assert exit_code == 0
+    assert removed["status"] == "ok"
+    assert not receipt.exists()
+
+
 def test_install_cannot_replace_a_changed_owned_receipt_without_upgrade(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys
 ) -> None:
@@ -241,7 +314,7 @@ def test_install_cannot_replace_a_changed_owned_receipt_without_upgrade(
         "--receipt-path",
         str(receipt),
         "--timeout-secs",
-        "5",
+        str(LIFECYCLE_TIMEOUT_SECS),
     ]
     exit_code, installed = _run_json(["install", "--yes", *common], capsys)
     assert exit_code == 0, (
@@ -292,7 +365,7 @@ def test_runtime_identity_swap_and_symlink_fail_before_receipt_commit(
             "--receipt-path",
             str(receipt),
             "--timeout-secs",
-            "5",
+            str(LIFECYCLE_TIMEOUT_SECS),
         ],
         capsys,
     )
@@ -322,7 +395,7 @@ def test_receipt_commit_failure_rolls_back_the_prior_owned_receipt(
         "--receipt-path",
         str(receipt),
         "--timeout-secs",
-        "5",
+        str(LIFECYCLE_TIMEOUT_SECS),
     ]
     assert _run_json(["install", "--yes", *common], capsys)[0] == 0
     previous = receipt.read_bytes()
@@ -359,7 +432,7 @@ def test_post_commit_validation_failure_restores_the_prior_receipt(
         "--receipt-path",
         str(receipt),
         "--timeout-secs",
-        "5",
+        str(LIFECYCLE_TIMEOUT_SECS),
     ]
     assert _run_json(["install", "--yes", *common], capsys)[0] == 0
     previous = receipt.read_bytes()
@@ -396,7 +469,7 @@ def test_malformed_foreign_receipts_and_reparse_parents_fail_closed(
         "--receipt-path",
         str(receipt),
         "--timeout-secs",
-        "5",
+        str(LIFECYCLE_TIMEOUT_SECS),
     ]
     assert _run_json(["install", "--yes", *common], capsys)[0] == 0
     payload = json.loads(receipt.read_text(encoding="utf-8"))
@@ -439,7 +512,7 @@ def test_receipt_identity_change_during_read_fails_closed(
         "--receipt-path",
         str(receipt),
         "--timeout-secs",
-        "5",
+        str(LIFECYCLE_TIMEOUT_SECS),
     ]
     assert _run_json(["install", "--yes", *common], capsys)[0] == 0
     original_read_text = Path.read_text
