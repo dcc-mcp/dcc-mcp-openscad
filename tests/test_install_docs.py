@@ -142,9 +142,9 @@ def test_agent_workflow_shows_executable_calls_and_terminal_artifact_gate() -> N
         assert "--json" in command and "--wait" in command
         assert '"parameters":{"width":120}' in command
 
-    assert 'openscad.${INSTANCE}.openscad_pipeline__validate_model' in validate_cmd
+    assert "openscad.${INSTANCE}.openscad_pipeline__validate_model" in validate_cmd
     assert '"path":"/abs/work/models/enclosure.scad"' in validate_cmd
-    assert 'openscad.${INSTANCE}.openscad_pipeline__export_model' in export_cmd
+    assert "openscad.${INSTANCE}.openscad_pipeline__export_model" in export_cmd
     assert '"source_path":"/abs/work/models/enclosure.scad"' in export_cmd
     assert '"output_path":"/abs/work/build/enclosure.stl"' in export_cmd
 
