@@ -1,11 +1,14 @@
-# dcc-mcp-openscad
+# DCC Buddy for OpenSCAD
 
 <p align="center">
-  <img src="docs/assets/dcc-mcp-openscad.svg" alt="DCC-MCP · OPENSCAD" width="600">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/dcc-mcp-openscad-dark.svg">
+    <img src="docs/assets/dcc-mcp-openscad.svg" alt="DCC Buddy for OpenSCAD" width="600">
+  </picture>
 </p>
 
 Production OpenSCAD adapter for deterministic model inspection, validation,
-geometry export, and PNG rendering through DCC-MCP.
+geometry export, and PNG rendering through DCC Buddy.
 
 ![Parameterized OpenSCAD bracket moving through topology validation to a game-ready mesh](docs/images/dcc-mcp-openscad-showcase.webp)
 
@@ -13,14 +16,14 @@ _Illustrative workflow based on the live OpenSCAD → FreeCAD → Blender/Godot 
 
 <!-- dcc-mcp-coverage-pointer:start -->
 <!-- Generated from dcc-mcp-catalog.yml by scripts/generate_adapter_pointer.py in dcc-mcp/dcc-mcp-core. Do not edit by hand. -->
-## Part of the DCC-MCP host matrix
+## Part of the DCC Buddy host matrix
 
 **dcc-mcp-openscad** — OpenSCAD adapter for deterministic model validation, export, and
 rendering.
 
-It is one of **49 host adapters** in the DCC-MCP catalog. Every adapter speaks the same
-MCP protocol and builds on the same core runtime contract; each one exposes the tools
-its own host needs on top of that.
+It is one of **49 host adapters** in the DCC Buddy catalog. Every adapter speaks the
+same MCP protocol and builds on the same core runtime contract; each one exposes the
+tools its own host needs on top of that.
 
 - [All host adapters and install metadata](https://dcc-mcp.github.io/ecosystem)
 - [Host matrix on the core README](https://github.com/dcc-mcp/dcc-mcp-core#readme)
@@ -179,7 +182,7 @@ python -m pytest
 | `DCC_MCP_OPENSCAD_MAX_TIMEOUT_SECS` | Maximum per-call deadline | 1800 seconds |
 | `DCC_MCP_OPENSCAD_PORT` | Fixed adapter port when direct addressing is required | OS-assigned |
 
-The service registers as a standalone DCC-MCP instance. It has no bound GUI
+The service registers as a standalone DCC Buddy instance. It has no bound GUI
 PID and needs no OpenSCAD window.
 
 ## Agent workflow

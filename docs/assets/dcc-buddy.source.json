@@ -1,0 +1,31 @@
+{
+  "product": "DCC Buddy",
+  "host": "openscad",
+  "source": "dcc-mcp/artwork",
+  "revision": "93d5f7b55ddb6877c1e3857d3e64252e6b17d667",
+  "version": "0.2.0-rc.1",
+  "manifest": "studio/adapters/manifest.json",
+  "manifestSha256": "29e3a18cd433cdf2c53e8a2fc39cbd134d61b2cbda1989c59490e35a804f4e74",
+  "assets": [
+    {
+      "path": "docs/assets/dcc-mcp-openscad.svg",
+      "source": "studio/adapters/openscad/lockup-light.svg",
+      "sha256": "4f7118a5150eb390e8846216d23d31f08cfca379b694def40ec3dec1ab8c646f"
+    },
+    {
+      "path": "docs/assets/dcc-mcp-openscad-dark.svg",
+      "source": "studio/adapters/openscad/lockup-dark.svg",
+      "sha256": "ec385f3220b953fe42977972bed044c5febbf566e4ffbbf5027784fb4390d560"
+    },
+    {
+      "path": "docs/assets/dcc-buddy-openscad-icon.svg",
+      "source": "studio/adapters/openscad/icon-light.svg",
+      "sha256": "a3f7176e3b3266197c855aea082898df5aa0988c45dcd7e999a9f106f32354a5"
+    },
+    {
+      "path": "docs/assets/dcc-buddy-openscad-icon-dark.svg",
+      "source": "studio/adapters/openscad/icon-dark.svg",
+      "sha256": "fca6e078ed45645d932288865c484bd68b4c1c274d0146670d7e88e8d95af847"
+    }
+  ]
+}
