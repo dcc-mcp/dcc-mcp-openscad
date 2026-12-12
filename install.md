@@ -1,5 +1,10 @@
 # OpenSCAD Standalone Install SOP v1
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/dcc-buddy-openscad-icon-dark.svg">
+  <img align="right" src="docs/assets/dcc-buddy-openscad-icon.svg" width="32" height="32" alt="">
+</picture>
+
 This adapter invokes an OS-managed OpenSCAD command-line executable. Nothing
 is installed into the OpenSCAD application. The canonical raw guide is
 <https://raw.githubusercontent.com/dcc-mcp/dcc-mcp-openscad/main/install.md>.
