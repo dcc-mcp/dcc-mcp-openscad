@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.6.0](https://github.com/dcc-mcp/dcc-mcp-openscad/compare/v0.5.1...v0.6.0) (2026-12-12)
+
+
+### Features
+
+* refresh DCC Buddy branding for OpenSCAD ([f08da17](https://github.com/dcc-mcp/dcc-mcp-openscad/commit/f08da174359ad1fa93e7421b3e85a9d4fbd537de))
+* refresh DCC Buddy branding for OpenSCAD ([58b6f6d](https://github.com/dcc-mcp/dcc-mcp-openscad/commit/58b6f6d6f984075a41e3289d1c8ca8fc6e5fc7ef))
+
+
+### Documentation
+
+* align workflow examples with parameter and path contracts ([ab5be9b](https://github.com/dcc-mcp/dcc-mcp-openscad/commit/ab5be9b526ceb10da0304eedbd79f33a090a9ca2))
+* standardize CLI path and raise Core floor ([187d8f6](https://github.com/dcc-mcp/dcc-mcp-openscad/commit/187d8f61fbe77677e5d899c4c3918b179d052728))
+
 ## [0.5.1](https://github.com/dcc-mcp/dcc-mcp-openscad/compare/v0.5.0...v0.5.1) (2026-12-06)
 
 
