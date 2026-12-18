@@ -26,6 +26,7 @@ The classification lives in `dcc_mcp_openscad/write_contract.py`:
 
 | Tool | Class | Why |
 | --- | --- | --- |
+| `write_model_source` | mutating | creates a new self-contained SCAD source file |
 | `export_model` | mutating | writes a geometry or 2D artifact into the workspace |
 | `render_preview` | mutating | writes a PNG into the workspace |
 | `get_status` | read-only | observes the CLI |
@@ -51,6 +52,11 @@ compares the file with itself and cannot fail. `verify_artifact` therefore
 requires `sha256` and `bytes` in `expected` and fails closed
 (`artifact.recorded_identity`) when they are missing, so the check can never
 silently degrade into an existence test.
+
+`write_model_source` uses a separate source-authoring check: it re-reads the
+staged bytes, compares them with the submitted UTF-8 source, and checks the
+published file identity. It reports the read-back size and SHA-256; it does not
+call `verify_artifact` for this check.
 
 ### Content
 
