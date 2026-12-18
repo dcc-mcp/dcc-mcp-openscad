@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.6.1](https://github.com/dcc-mcp/dcc-mcp-openscad/compare/v0.6.0...v0.6.1) (2026-12-18)
+
+
+### Documentation
+
+* complete OpenSCAD write contract ([a545105](https://github.com/dcc-mcp/dcc-mcp-openscad/commit/a5451059e8a84cafe8c116fdc30125d4356513e3))
+* complete OpenSCAD write contract ([fd8b9c2](https://github.com/dcc-mcp/dcc-mcp-openscad/commit/fd8b9c2ba653f06fa89d4330212472c82a8b999c))
+
 ## [0.6.0](https://github.com/dcc-mcp/dcc-mcp-openscad/compare/v0.5.1...v0.6.0) (2026-12-12)
 
 
