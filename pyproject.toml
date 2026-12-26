@@ -4,7 +4,7 @@ build-backend="hatchling.build"
 
 [project]
 name="dcc-mcp-openscad"
-version="0.6.0"
+version="0.6.1"
 description="DCC Buddy for OpenSCAD — Validate models, export meshes and render previews through MCP"
 readme="README.md"
 requires-python=">=3.7"
