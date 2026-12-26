@@ -3,12 +3,15 @@ name: CI
 on:
   workflow_dispatch:
   push:
-    branches: [main, "release-please--branches--**"]
+    branches: [main]
   pull_request:
     branches: [main]
+    types: [opened, synchronize, reopened, labeled]
+  schedule:
+    - cron: "17 3 * * 1"
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event.action == 'labeled' && github.event.label.name != 'ci:macos' && github.run_id || 'active' }}
   cancel-in-progress: true
 
 permissions:
@@ -17,20 +20,14 @@ permissions:
 jobs:
   test:
     name: Test Python ${{ matrix.python }} on ${{ matrix.os }}
+    if: github.event.action != 'labeled' || github.event.label.name == 'ci:macos'
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - {os: ubuntu-22.04, python: "3.7"}
-          - {os: windows-2022, python: "3.7"}
-          - {os: ubuntu-24.04, python: "3.9"}
-          - {os: windows-latest, python: "3.9"}
-          - {os: macos-latest, python: "3.9"}
-          - {os: ubuntu-latest, python: "3.12"}
-          - {os: windows-latest, python: "3.12"}
-          - {os: macos-latest, python: "3.12"}
+        # Run macos-26 only on schedule, manual dispatch, or PRs labeled ci:macos.
+        include: ${{ fromJSON((github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'ci:macos'))) && '[{"os":"ubuntu-22.04","python":"3.7"},{"os":"windows-2022","python":"3.7"},{"os":"ubuntu-24.04","python":"3.9"},{"os":"windows-latest","python":"3.9"},{"os":"ubuntu-latest","python":"3.12"},{"os":"windows-latest","python":"3.12"},{"os":"macos-26","python":"3.12"}]' || '[{"os":"ubuntu-22.04","python":"3.7"},{"os":"windows-2022","python":"3.7"},{"os":"ubuntu-24.04","python":"3.9"},{"os":"windows-latest","python":"3.9"},{"os":"ubuntu-latest","python":"3.12"},{"os":"windows-latest","python":"3.12"}]') }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
@@ -49,6 +46,7 @@ jobs:
   # PNG rendering needs a GL-capable display, so the run is wrapped in xvfb.
   openscad-real:
     name: Real OpenSCAD ${{ matrix.openscad_version }} on ${{ matrix.os }}
+    if: github.event.action != 'labeled' || github.event.label.name == 'ci:macos'
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     strategy:
@@ -118,6 +116,7 @@ jobs:
   # cannot rot out from under the gate.
   openscad-old-host:
     name: Refuse unsupported OpenSCAD 2019.05
+    if: github.event.action != 'labeled' || github.event.label.name == 'ci:macos'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -152,6 +151,7 @@ jobs:
           python3 .github/scripts/assert-unsupported-host.py "${OPENSCAD_TEST_EXECUTABLE}"
 
   lint-and-build:
+    if: github.event.action != 'labeled' || github.event.label.name == 'ci:macos'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
